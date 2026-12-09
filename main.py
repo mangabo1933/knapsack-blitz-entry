@@ -20,13 +20,20 @@ INF = float("inf")
 
 
 def dp_capacity(items, W):
-    """Exact DP over capacities; items are (weight, value), weight<=W."""
+    """Exact DP over capacities; items are (weight, value), weight<=W.
+
+    Only capacities up to the total weight packed so far can hold a
+    nonzero value, so the inner loop starts at that running bound
+    instead of W — a large saving while few items are packed.
+    """
     dp = [0] * (W + 1)
+    hi = 0
     for w, v in items:
         if v == 0:
             continue
         dv = dp
-        for c in range(W, w - 1, -1):
+        hi = min(W, hi + w)
+        for c in range(hi, w - 1, -1):
             nv = dv[c - w] + v
             if nv > dv[c]:
                 dv[c] = nv
