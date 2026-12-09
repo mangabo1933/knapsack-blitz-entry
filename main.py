@@ -22,11 +22,15 @@ INF = float("inf")
 def dp_capacity(items, W):
     """Exact DP over capacities; items are (weight, value), weight<=W.
 
-    Only capacities up to the total weight packed so far can hold a
-    nonzero value, so the inner loop starts at that running bound
-    instead of W — a large saving while few items are packed.
+    dp[c] is the best value at exactly weight c (NEG when unreachable).
+    Only capacities up to the total weight packed so far can be
+    reachable, so the inner loop starts at that running bound instead
+    of W — a large saving while few items are packed. The answer is
+    the best value over every capacity up to W.
     """
-    dp = [0] * (W + 1)
+    NEG = -(10 ** 30)
+    dp = [NEG] * (W + 1)
+    dp[0] = 0
     hi = 0
     for w, v in items:
         if v == 0:
@@ -37,7 +41,7 @@ def dp_capacity(items, W):
             nv = dv[c - w] + v
             if nv > dv[c]:
                 dv[c] = nv
-    return dp[W]
+    return max(dp)
 
 
 def dp_value(items, W, total_v):
